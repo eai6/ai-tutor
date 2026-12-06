@@ -13,7 +13,7 @@
 // Bump CACHE_VERSION whenever the static asset list changes so old SWs
 // drop their stale caches on activate.
 
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3-zilor';
 const SHELL_CACHE = `aitutor-shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `aitutor-static-${CACHE_VERSION}`;
 const MEDIA_CACHE = `aitutor-media-${CACHE_VERSION}`;
