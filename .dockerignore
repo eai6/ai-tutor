@@ -13,3 +13,13 @@ venv/
 archives/
 design/
 docs/
+
+# Zilor EDU: don't bake fixtures, drafts or private reports into production images
+datadump.json
+AI Tutor.docx
+AI_Tutor_Eval_Harness.docx
+eval-fixtures/
+eval-reports/
+reports/
+.vite/
+memory/

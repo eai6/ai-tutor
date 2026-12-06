@@ -45,8 +45,8 @@ class TestR7PrerequisiteGating(BaseTutoringTestCase):
         self.assertTrue(met)
         self.assertEqual(len(unmet), 0)
 
-    def test_check_prerequisites_fails_open(self):
-        """Should return (True, []) if the check itself errors."""
+    def test_check_prerequisites_fails_closed(self):
+        """Should block progression if prerequisite verification fails."""
         from apps.tutoring.views import check_lesson_prerequisites
         from unittest.mock import patch
 
@@ -56,5 +56,5 @@ class TestR7PrerequisiteGating(BaseTutoringTestCase):
                 mock_qs.filter.side_effect = Exception("DB error")
 
                 met, unmet = check_lesson_prerequisites(self.student_user, self.lesson)
-                self.assertTrue(met)  # Fails open
-                self.assertEqual(len(unmet), 0)
+                self.assertFalse(met)  # Fail closed
+                self.assertTrue(unmet)

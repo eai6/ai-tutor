@@ -1,13 +1,15 @@
 {
-  "name": "AI Tutor",
-  "short_name": "AI Tutor",
-  "description": "Conversational tutor for secondary school students.",
-  "start_url": "/tutor/",
+  "id": "/",
+  "name": "Zilor EDU — Escola Digital",
+  "short_name": "Zilor EDU",
+  "description": "Aprendizagem guiada, atividades e progresso por domínio.",
+  "lang": "pt-BR",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#FFF9F5",
-  "theme_color": "#FF6B35",
+  "orientation": "any",
+  "background_color": "#f5f0e8",
+  "theme_color": "#152d38",
   "icons": [
     {
       "src": "/static/pwa/icon-192.png",
@@ -20,12 +22,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "/static/pwa/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }

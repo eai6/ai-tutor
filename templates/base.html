@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 {% load static %}
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="{{ theme_primary|default:'#FF6B35' }}">
-    <title>{% block title %}AI Tutor{% endblock %}</title>
+    <title>{% block title %}Zilor EDU{% endblock %}</title>
 
     {# PWA — installable, offline shell, branded splash #}
     <link rel="manifest" href="{% static 'pwa/manifest.webmanifest' %}">
@@ -14,7 +14,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="{% static 'pwa/icon-192.png' %}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="AI Tutor">
+    <meta name="apple-mobile-web-app-title" content="Zilor EDU">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -266,6 +266,7 @@
         }
     </style>
     {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'zilor/app.css' %}">
 </head>
 <body>
     {% comment %}
@@ -294,9 +295,9 @@
                 {% if theme_logo_url %}
                 <img src="{{ theme_logo_url }}" alt="{{ theme_institution_name|default:'AI Tutor' }}" style="width:40px;height:40px;border-radius:var(--radius-sm);object-fit:cover;">
                 {% else %}
-                <div class="logo-icon">🎓</div>
+                <div class="logo-icon">Z.</div>
                 {% endif %}
-                <div class="logo-text">{{ theme_institution_name|default:"AI <span>Tutor</span>" }}</div>
+                <div class="logo-text">{{ theme_institution_name|default:"Zilor EDU" }}</div>
             </a>
             {% if user.is_authenticated %}
             <div class="user-menu" style="display:flex;gap:0.5rem;align-items:center;">
