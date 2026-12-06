@@ -1,279 +1,78 @@
-<!DOCTYPE html>
-<html lang="en">
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ theme_institution_name|default:"AI Tutor" }}</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --primary: {{ theme_primary|default:"#E8590C" }};
-            --primary-dark: {{ theme_primary_dark|default:"#D14800" }};
-            --primary-light: {{ theme_primary_light|default:"#FFF7ED" }};
-            --success: #10B981;
-            --gray-50: #F9FAFB;
-            --gray-100: #F3F4F6;
-            --gray-200: #E5E7EB;
-            --gray-500: #6B7280;
-            --gray-700: #374151;
-            --gray-900: #111827;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-light) 50%, var(--primary-light) 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        /* Header */
-        .header {
-            padding: 1.5rem 2rem;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            text-decoration: none;
-            color: var(--gray-900);
-        }
-        
-        .logo-icon {
-            width: 48px;
-            height: 48px;
-            background: var(--primary);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            font-size: 1.25rem;
-        }
-        
-        .logo-text {
-            font-size: 1.5rem;
-            font-weight: 700;
-        }
-        
-        .logo-text span {
-            color: var(--primary);
-        }
-        
-        /* Main Content */
-        .main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-            text-align: center;
-        }
-        
-        .hero {
-            max-width: 500px;
-            margin-bottom: 3rem;
-        }
-        
-        .hero h1 {
-            font-size: 2.5rem;
-            font-weight: 800;
-            color: var(--gray-900);
-            margin-bottom: 1rem;
-            line-height: 1.2;
-        }
-        
-        .hero p {
-            font-size: 1.125rem;
-            color: var(--gray-700);
-            line-height: 1.6;
-        }
-        
-        /* Role Cards */
-        .roles-container {
-            display: flex;
-            gap: 2rem;
-            max-width: 700px;
-            width: 100%;
-            padding: 0 1rem;
-        }
-        
-        .role-card {
-            flex: 1;
-            background: white;
-            border-radius: 20px;
-            padding: 2.5rem 2rem;
-            text-decoration: none;
-            color: inherit;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-        
-        .role-card:hover {
-            transform: translateY(-6px);
-            border-color: var(--primary);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-        }
-        
-        .role-icon {
-            width: 80px;
-            height: 80px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.5rem;
-            margin: 0 auto 1.5rem;
-        }
-        
-        .role-card.student .role-icon {
-            background: #DBEAFE;
-        }
-        
-        .role-card.staff .role-icon {
-            background: #D1FAE5;
-        }
-        
-        .role-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--gray-900);
-            margin-bottom: 0.5rem;
-        }
-        
-        .role-description {
-            font-size: 1rem;
-            color: var(--gray-500);
-            margin-bottom: 1.5rem;
-        }
-        
-        .role-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-        
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0.875rem 1.5rem;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.2s;
-        }
-        
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            background: var(--primary-dark);
-        }
-        
-        .btn-secondary {
-            background: var(--gray-100);
-            color: var(--gray-700);
-        }
-        
-        .btn-secondary:hover {
-            background: var(--gray-200);
-        }
-        
-        /* Footer */
-        .footer {
-            padding: 2rem;
-            text-align: center;
-            color: var(--gray-500);
-            font-size: 0.875rem;
-        }
-        
-        .footer a {
-            color: var(--primary);
-            text-decoration: none;
-        }
-        
-        /* Responsive */
-        @media (max-width: 640px) {
-            .hero h1 {
-                font-size: 1.75rem;
-            }
-            
-            .roles-container {
-                flex-direction: column;
-            }
-            
-            .role-card {
-                padding: 2rem 1.5rem;
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#152d38">
+  <meta name="description" content="Zilor EDU: sua escola de aprendizagem personalizada, com aulas, atividades e acompanhamento do seu progresso.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Zilor EDU">
+  <link rel="manifest" href="{% static 'pwa/manifest.webmanifest' %}">
+  <link rel="icon" href="{% static 'pwa/icon-192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'pwa/apple-touch-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'zilor/landing.css' %}">
+  <title>Zilor EDU — Uma escola para o seu futuro</title>
 </head>
 <body>
-    <header class="header">
-        <a href="/" class="logo">
-            {% if theme_logo_url %}
-            <img src="{{ theme_logo_url }}" alt="{{ theme_institution_name|default:'AI Tutor' }}" style="width:48px;height:48px;border-radius:12px;object-fit:cover;">
-            {% else %}
-            <div class="logo-icon">M</div>
-            {% endif %}
-            <span class="logo-text">{{ theme_institution_name|default:"AI <span>Tutor</span>" }}</span>
-        </a>
-    </header>
-    
-    <main class="main">
-        <div class="hero">
-            <h1>Welcome to {{ theme_institution_name|default:"AI Tutor" }}</h1>
-            <p>Personalized learning powered by AI. Choose how you'd like to continue.</p>
-        </div>
-        
-        <div class="roles-container">
-            <!-- Student -->
-            <div class="role-card student">
-                <div class="role-icon">🎓</div>
-                <h2 class="role-title">I'm a Student</h2>
-                <p class="role-description">Learn at your own pace with AI-powered tutoring</p>
-                <div class="role-actions">
-                    <a href="{% url 'accounts:student_login' %}" class="btn btn-primary">Sign In</a>
-                    <a href="{% url 'accounts:student_register' %}" class="btn btn-secondary">Create Account</a>
-                </div>
-            </div>
-            
-            <!-- Staff -->
-            <div class="role-card staff">
-                <div class="role-icon">👩‍🏫</div>
-                <h2 class="role-title">I'm a Teacher</h2>
-                <p class="role-description">Manage curriculum and track student progress</p>
-                <div class="role-actions">
-                    <a href="{% url 'accounts:staff_login' %}" class="btn btn-primary">Staff Sign In</a>
-                    <a href="{% url 'accounts:staff_self_register' %}" class="btn btn-secondary">Create Account</a>
-                </div>
-            </div>
-        </div>
-    </main>
-    
-    <footer class="footer">
-        <p>
-            <a href="{% url 'dashboard:help_index' %}">Help &amp; FAQ</a>
-            &nbsp;·&nbsp;
-            © 2026 The World Bank Group
-        </p>
-    </footer>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Zilor EDU, início"><span class="symbol">Z<span class="mark">.</span></span><span>ZILOR <b>EDU</b><small>ESCOLA DIGITAL</small></span></a>
+    <nav aria-label="Menu principal">
+      <a href="#metodo">Nosso método</a>
+      <a href="#disciplinas">Disciplinas</a>
+      <a href="#como-funciona">Como funciona</a>
+    </nav>
+    <a class="btn btn-ghost top-login" href="{% url 'accounts:student_login' %}">Entrar</a>
+    <a class="btn btn-dark" href="{% url 'accounts:student_register' %}">Começar a estudar <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main id="conteudo">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i> UMA NOVA FORMA DE APRENDER</span>
+      <h1>Seu próximo<br>capítulo <em>começa</em><br>aqui.</h1>
+      <p>Uma escola feita para acompanhar cada conquista. Aulas orientadas, atividades que desafiam e um caminho de aprendizagem que respeita o seu ritmo.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'accounts:student_register' %}">Iniciar minha jornada <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-outline" href="#como-funciona">Conhecer a escola</a>
+      </div>
+      <div class="micro-note"><span class="rule"></span> Educação com método. Progresso com propósito.</div>
+    </div>
+    <div class="hero-visual" aria-label="Ilustração editorial de livros e trajetórias de aprendizagem" role="img">
+      <div class="visual-label">CADERNO DE APRENDIZAGEM <span>VOL. 01 / 2026</span></div>
+      <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+      <div class="paper paper-back"><span>EXPLORAR</span><div class="text-lines"></div></div>
+      <div class="paper paper-front"><span>01 / APRENDER</span><strong>Ideias que<br>transformam.</strong><div class="doodle"><svg viewBox="0 0 180 135" aria-hidden="true"><path d="M12 117 C48 99 41 35 87 50 S139 102 167 16" fill="none" stroke="#db7956" stroke-width="5" stroke-linecap="round"/><circle cx="87" cy="50" r="9" fill="#e3bd70"/><circle cx="167" cy="16" r="9" fill="#db7956"/></svg></div></div>
+      <div class="visual-bottom">CURIOSIDADE · PRÁTICA · CONQUISTA</div>
+    </div>
+  </div>
+</section>
+<section class="intro" id="metodo">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">NOSSO MÉTODO</span><h2>Aprender é construir<br>um caminho próprio.</h2><p>Mais do que respostas prontas: um espaço para compreender, praticar e avançar com segurança.</p></div>
+    <div class="pillars">
+      <article><span class="pillar-num">01</span><div class="pillar-icon">◎</div><h3>Aprender com direção</h3><p>Conteúdos organizados por etapas para você saber onde está e o que vem depois.</p></article>
+      <article><span class="pillar-num">02</span><div class="pillar-icon">✳</div><h3>Praticar para evoluir</h3><p>Exercícios e avaliações ajudam a consolidar cada aprendizado.</p></article>
+      <article><span class="pillar-num">03</span><div class="pillar-icon">↗</div><h3>Avançar com confiança</h3><p>O próximo passo é liberado quando você demonstra domínio do anterior.</p></article>
+    </div>
+  </div>
+</section>
+<section class="disciplines" id="disciplinas">
+  <div class="wrap discipline-layout"><div><span class="eyebrow">ÁREAS DO CONHECIMENTO</span><h2>Conhecimento abre possibilidades.</h2><p>Uma estrutura pronta para receber conteúdos curriculares e diferentes disciplinas. A oferta de aulas cresce com a publicação de materiais.</p><a href="{% url 'accounts:student_login' %}" class="text-link">Explorar meu ambiente <span aria-hidden="true">↗</span></a></div>
+  <div class="subject-grid"><div><span>01</span><strong>Matemática</strong><small>Lógica e resolução</small></div><div><span>02</span><strong>Linguagens</strong><small>Leitura e expressão</small></div><div><span>03</span><strong>Ciências</strong><small>Descoberta e análise</small></div><div><span>04</span><strong>Humanidades</strong><small>História e sociedade</small></div></div></div>
+</section>
+<section class="steps" id="como-funciona">
+  <div class="wrap"><div class="section-head"><span class="eyebrow">SUA JORNADA</span><h2>Seu tempo. Seu ritmo.<br>Seu próximo passo.</h2></div><div class="timeline"><div><span>01 — INÍCIO</span><h3>Entre na escola</h3><p>Crie sua conta e acesse o ambiente de estudos.</p></div><div><span>02 — APRENDIZAGEM</span><h3>Estude e pratique</h3><p>Participe de aulas guiadas e resolva atividades.</p></div><div><span>03 — CONQUISTA</span><h3>Comprove seu domínio</h3><p>Conclua as avaliações e siga para a próxima etapa.</p></div></div></div>
+</section>
+<section class="app-banner"><div class="wrap app-inner"><div><span class="eyebrow">NA PALMA DA MÃO</span><h2>A escola acompanha você.</h2><p>Instale a Zilor EDU na tela inicial do seu celular ou computador.</p></div><button class="btn btn-light" id="install-button" type="button">Instalar aplicativo <span aria-hidden="true">↗</span></button></div></section>
+<section class="closing"><div class="wrap closing-inner"><span class="eyebrow">O PRÓXIMO PASSO É SEU</span><h2>Grandes descobertas<br>começam com uma pergunta.</h2><a href="{% url 'accounts:student_register' %}" class="btn btn-primary">Começar agora <span aria-hidden="true">↗</span></a></div></section>
+</main>
+<footer><div class="wrap footer-inner"><div class="brand"><span class="symbol">Z<span class="mark">.</span></span><span>ZILOR <b>EDU</b><small>ESCOLA DIGITAL</small></span></div><p>Educação para um futuro em construção.</p><div><a href="{% url 'accounts:staff_login' %}">Área de educadores</a><a href="{% url 'accounts:student_login' %}">Entrar</a></div></div><div class="wrap bottom">© 2026 Zilor EDU. Projeto baseado em software de código aberto, com atribuições preservadas.</div></footer>
+<aside id="install-notice" class="install-notice" hidden aria-live="polite"><div class="notice-symbol">Z.</div><p><strong>Leve a Zilor EDU com você</strong><span>Adicione a escola à sua tela inicial.</span></p><button id="install-confirm" class="btn btn-primary" type="button">Instalar</button><button id="install-dismiss" class="notice-close" type="button" aria-label="Fechar">×</button></aside>
+<dialog id="install-guide"><h2>Instalar Zilor EDU</h2><p id="install-guide-text"></p><form method="dialog"><button class="btn btn-dark">Entendi</button></form></dialog>
+<script src="{% static 'zilor/install.js' %}" defer></script>
 </body>
 </html>
