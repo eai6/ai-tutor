@@ -132,3 +132,99 @@ if ! dc exec -T web python manage.py shell -c \
 fi
 dc exec -T web python manage.py shell -c \
  'exec(open("/app/deploy/zilor/bootstrap.py",encoding="utf8").read())'
+echo "=== VALIDANDO OLLAMA E EMBEDDINGS ==="
+dc exec -T web python - <<'PY'
+import json,urllib.request
+with urllib.request.urlopen("http://ollama:11434/api/tags",timeout=30) as r:
+ data=json.load(r)
+assert any(m.get("name","").startswith("qwen2.5:3b") for m in data.get("models",[]))
+print("Ollama conectado.")
+PY
+dc exec -T web python manage.py shell -c \
+ "from apps.curriculum.kb_storage import embed;v=embed(['Escola Zilor EDU e seus materiais.']);assert len(v[0])==384;print('RAG: embeddings de 384 dimensoes OK')"
+echo "=== VALIDANDO A APLICACAO ANTES DA TROCA DO SITE ==="
+READY=0
+for n in $(seq 1 60); do
+ if curl -fsS --max-time 5 http://127.0.0.1:18082/health/ >/dev/null 2>&1;then
+   READY=1
+   break
+ fi
+ sleep 3
+done
+if [ "$READY" -ne 1 ];then
+ dc logs --tail=100 web
+ echo "Falha de inicializacao. Nginx antigo preservado."
+ exit 1
+fi
+curl -fsS http://127.0.0.1:18082/health/
+curl -fsS http://127.0.0.1:18082/ | grep -F 'Zilor EDU' >/dev/null || {
+ echo "Identidade visual nao detectada. Site antigo preservado."
+ exit 1
+}
+dc exec -T web python manage.py check
+echo "=== SALVANDO NGINX ATUAL ==="
+cp -a /etc/nginx "$BKP/nginx"
+rollback(){
+ echo "Erro na publicacao: restaurando Nginx do backup..."
+ rm -f /etc/nginx/sites-enabled/zilor-ai-tutor
+ cp -a "$BKP/nginx/." /etc/nginx/
+ nginx -t && systemctl reload nginx || true
+}
+trap rollback ERR
+echo "=== CONFIGURANDO O DOMINIO PRINCIPAL ==="
+for f in /etc/nginx/sites-enabled/*; do
+ [ -f "$f" ] || continue
+ if grep -Eq 'server_name[[:space:]]+zilor\.tech([[:space:];]|$)' "$f"; then
+   [ -L "$f" ] || { echo "Configuracao Nginx nao e link simbolico: $f"; exit 1; }
+   rm "$f"
+ fi
+done
+cat > /etc/nginx/sites-available/zilor-ai-tutor <<'NGINX'
+server {
+    listen 80;
+    server_name zilor.tech;
+    client_max_body_size 100m;
+    location / {
+        proxy_pass http://127.0.0.1:18082;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-User-Email "";
+        proxy_set_header X-User-Name "";
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 360s;
+        proxy_send_timeout 360s;
+        proxy_buffering off;
+    }
+}
+NGINX
+ln -sfn /etc/nginx/sites-available/zilor-ai-tutor \
+ /etc/nginx/sites-enabled/zilor-ai-tutor
+nginx -t
+systemctl reload nginx
+echo "=== ATIVANDO HTTPS ==="
+certbot --nginx --non-interactive --agree-tos --redirect \
+ --keep-until-expiring --cert-name zilor-ai-tutor \
+ --email admin@zilor.tech -d zilor.tech
+nginx -t
+systemctl reload nginx
+echo "=== VALIDANDO O SITE PUBLICO ==="
+curl -fsSL --max-time 60 https://zilor.tech/ | grep -F 'Zilor EDU' >/dev/null
+curl -fsSL --max-time 60 https://zilor.tech/health/
+trap - ERR
+echo
+echo "============================================"
+echo "       ZILOR EDU PUBLICADA"
+echo "============================================"
+echo "Site: https://zilor.tech"
+echo "Cadastro: https://zilor.tech/accounts/student/register/"
+echo "Painel: https://zilor.tech/dashboard/"
+echo "Admin: https://zilor.tech/admin/"
+echo "Login admin: ziloradmin"
+echo "Senha administrativa: /opt/zilor-ai-tutor/.env"
+echo "Backup: $BKP"
+echo "LAMB antigo preservado para rollback."
+dc ps
