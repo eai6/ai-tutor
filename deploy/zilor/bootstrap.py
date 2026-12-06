@@ -30,6 +30,15 @@ platform.platform_name = "Zilor EDU"
 platform.primary_color = "#386b69"
 platform.secondary_color = "#d77855"
 platform.accent_color = "#e6c18d"
+platform.grades = [
+    {"code": "6ANO", "name": "6º ano — Ensino Fundamental"},
+    {"code": "7ANO", "name": "7º ano — Ensino Fundamental"},
+    {"code": "8ANO", "name": "8º ano — Ensino Fundamental"},
+    {"code": "9ANO", "name": "9º ano — Ensino Fundamental"},
+    {"code": "1EM", "name": "1º ano — Ensino Médio"},
+    {"code": "2EM", "name": "2º ano — Ensino Médio"},
+    {"code": "3EM", "name": "3º ano — Ensino Médio"},
+]
 platform.save()
 
 User = get_user_model()
