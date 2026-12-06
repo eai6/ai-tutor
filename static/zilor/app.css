@@ -1,0 +1,10 @@
+/* Zilor EDU — identidade institucional do ambiente educacional */
+:root{--bg-warm:#f6f5f0;--bg-card:#fff;--primary:#386b69;--primary-dark:#244c50;--secondary:#d77855;--accent:#e6c18d;--text-dark:#152d38;--text-muted:#677579;--success:#31715b;--shadow-sm:0 2px 7px #152d3810;--shadow-md:0 5px 17px #152d3818;--shadow-lg:0 12px 34px #152d3820;--radius-sm:7px;--radius-md:11px;--radius-lg:15px}
+body{font-family:"Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif!important;background:#f6f5f0!important;color:#152d38!important}
+.header{background:#fff!important;border-bottom:1px solid #e2e6de!important;box-shadow:none!important}
+.logo-icon{background:#152d38!important;color:#fff!important;border-radius:9px!important;font-style:normal;font-size:22px!important;font-weight:800!important}
+.logo-text{font-weight:800!important;letter-spacing:-.7px!important}
+.user-avatar{background:#386b69!important;color:#fff!important}
+.btn-primary,button.btn-primary{background:#386b69!important;color:#fff!important;border-color:#386b69!important}
+.btn-primary:hover{background:#244c50!important}
+:where(a,button,input,textarea,select):focus-visible{outline:3px solid #d77855;outline-offset:3px}
