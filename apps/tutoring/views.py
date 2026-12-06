@@ -129,19 +129,28 @@ def check_lesson_prerequisites(student, lesson):
                             'reason': 'lesson_not_published'}]
         if current_index > 0:
             previous_id, previous_title = ordered[current_index - 1]
-            previous_mastered = StudentLessonProgress.objects.filter(
-                student=student,
+            # An explicit prerequisite graph takes precedence over
+            # display order. Never create a cycle by blocking lesson B
+            # behind A when A already requires B.
+            previous_requires_current = LessonPrerequisite.objects.filter(
                 lesson_id=previous_id,
-                mastery_level='mastered',
+                prerequisite_id=lesson.pk,
+                is_direct=True,
             ).exists()
-            if not previous_mastered and not any(
-                item['lesson_id'] == previous_id for item in unmet
-            ):
-                unmet.append({
-                    'lesson_id': previous_id,
-                    'lesson_title': previous_title,
-                    'reason': 'sequential_progression',
-                })
+            if not previous_requires_current:
+                previous_mastered = StudentLessonProgress.objects.filter(
+                    student=student,
+                    lesson_id=previous_id,
+                    mastery_level='mastered',
+                ).exists()
+                if not previous_mastered and not any(
+                    item['lesson_id'] == previous_id for item in unmet
+                ):
+                    unmet.append({
+                        'lesson_id': previous_id,
+                        'lesson_title': previous_title,
+                        'reason': 'sequential_progression',
+                    })
         return not unmet, unmet
 
     except Exception:
