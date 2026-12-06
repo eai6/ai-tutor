@@ -78,51 +78,79 @@ def _build_session_history(session):
 
 
 def check_lesson_prerequisites(student, lesson):
-    """
-    Check if student meets prerequisites for a lesson (R7).
-    Returns (met, unmet_lessons) where unmet_lessons is a list of dicts.
-    Fails open -- returns (True, []) if the check itself fails.
+    """ZILOR EDU: progressao obrigatoria por dominio, com bloqueio seguro.
+
+    A IA pode propor aulas e avaliar as respostas, mas nao decide
+    arbitrariamente liberar conteudos. O servidor aplica a regra
+    deterministica de dominio registrada em StudentLessonProgress.
     """
     try:
-        # Teacher-controlled per-course override (Course.prerequisites_enabled).
-        # When the course disables gating, every lesson is unlocked
-        # regardless of LessonPrerequisite rows. Used for review courses,
-        # exam-prep collections, demo content, etc.
-        try:
-            if lesson.unit and lesson.unit.course and not lesson.unit.course.prerequisites_enabled:
-                return True, []
-        except Exception:
-            pass
-
         from apps.tutoring.skills_models import LessonPrerequisite
 
+        # Regra 1: pre-requisitos curriculares explicitos, gerados
+        # pelo extrator de habilidades ou cadastrados na escola.
         prerequisites = LessonPrerequisite.objects.filter(
-            lesson=lesson,
-            is_direct=True,
+            lesson=lesson, is_direct=True,
         ).select_related('prerequisite')
-
-        if not prerequisites.exists():
-            return True, []
 
         unmet = []
         for prereq in prerequisites:
-            progress = StudentLessonProgress.objects.filter(
+            mastered = StudentLessonProgress.objects.filter(
                 student=student,
                 lesson=prereq.prerequisite,
                 mastery_level='mastered',
-            ).first()
-
-            if not progress:
+            ).exists()
+            if not mastered:
                 unmet.append({
-                    'lesson_id': prereq.prerequisite.id,
+                    'lesson_id': prereq.prerequisite_id,
                     'lesson_title': prereq.prerequisite.title,
                     'strength': prereq.strength,
                 })
 
-        return len(unmet) == 0, unmet
-    except Exception as e:
-        logger.warning(f"Prerequisite check failed: {e}")
-        return True, []
+        # Regra 2: sequenciamento conservador dentro da disciplina.
+        # Impede pular para a ultima aula quando a IA ainda nao
+        # gerou todas as arestas de pre-requisito.
+        course = lesson.unit.course
+        ordered = list(
+            Lesson.objects.filter(
+                unit__course=course, is_published=True
+            ).order_by(
+                'unit__order_index', 'unit_id',
+                'order_index', 'id',
+            ).values_list('id', 'title')
+        )
+        current_index = next(
+            (i for i, item in enumerate(ordered) if item[0] == lesson.pk),
+            None,
+        )
+        if current_index is None:
+            return False, [{'lesson_id': lesson.pk,
+                            'lesson_title': lesson.title,
+                            'reason': 'lesson_not_published'}]
+        if current_index > 0:
+            previous_id, previous_title = ordered[current_index - 1]
+            previous_mastered = StudentLessonProgress.objects.filter(
+                student=student,
+                lesson_id=previous_id,
+                mastery_level='mastered',
+            ).exists()
+            if not previous_mastered and not any(
+                item['lesson_id'] == previous_id for item in unmet
+            ):
+                unmet.append({
+                    'lesson_id': previous_id,
+                    'lesson_title': previous_title,
+                    'reason': 'sequential_progression',
+                })
+        return not unmet, unmet
+
+    except Exception:
+        logger.exception("ZILOR EDU: verificacao de progressao indisponivel")
+        return False, [{
+            'lesson_id': lesson.pk,
+            'lesson_title': 'Verificacao temporariamente indisponivel',
+            'reason': 'verification_unavailable',
+        }]
 
 
 def get_user_institution(user):
